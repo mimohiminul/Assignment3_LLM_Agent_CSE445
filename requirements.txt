@@ -1,0 +1,9 @@
+# Python 3.10 (Ubuntu 22.04 on WSL2). Install PyTorch CPU build with:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+scikit-learn==1.7.2
+scipy==1.15.3
+numpy
+pandas==2.3.3
+requests==2.34.2
+pydantic==2.14.4

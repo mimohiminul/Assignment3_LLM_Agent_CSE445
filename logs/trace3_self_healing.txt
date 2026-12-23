@@ -1,0 +1,19 @@
+
+=== Scenario: Shape mismatch ===
+Action: feature_engineering_pipeline
+Action Input: {"dataset_name": "iris", "method": "pca", "n_components": 10}
+[Self-healing] attempt 1: shape_mismatch | shape mismatch -> n_components 10 is too large for 4 features, changed to 2
+Observation: {"result": {"tool": "feature_engineering_pipeline", "dataset": "iris", "method": "pca", "original_features": 4, "reduced_features": 2, "cv_mean_accuracy": 0.9167, "cv_std": 0.0373, "all_features_cv_accuracy": 0.9583, "test_accuracy": 0.9, "time_s": 0.19, "explained_variance_retained": 0.9574}, "self_healing": [{"attempt": 1, "error_type": "shape_mismatch", "error": "ValueError: Shape mismatch: n_components=10 but dataset 'iris' has only 4 features (need 1 <= n_components < 4).", "fix": "shape mismatch -> n_components 10 is too large for 4 features, changed to 2", "retry_args": {"dataset_name": "iris", "method": "pca", "n_components": 2}}]}
+
+=== Scenario: Invalid parameter ===
+Action: tune_hyperparameters
+Action Input: {"dataset_name": "breast_cancer", "model_type": "SVM", "search": "grid", "kernel": "rbf"}
+[Self-healing] attempt 1: invalid_parameter | invalid parameter(s) ['kernel'] -> removed (valid: ['cv', 'dataset_name', 'model_type', 'n_iter', 'search'])
+[Self-healing] attempt 2: invalid_parameter | invalid model_type 'SVM' -> mapped to 'svc'
+Observation: {"result": {"tool": "tune_hyperparameters", "dataset": "breast_cancer", "model": "svc", "search": "grid", "candidates_evaluated": 24, "best_params": {"C": 0.1, "gamma": "scale", "kernel": "linear"}, "best_cv_accuracy": 0.9758, "test_accuracy": 0.9825, "search_time_s": 14.77}, "self_healing": [{"attempt": 1, "error_type": "invalid_parameter", "error": "TypeError: tune_hyperparameters() got an unexpected keyword argument 'kernel'", "fix": "invalid parameter(s) ['kernel'] -> removed (valid: ['cv', 'dataset_name', 'model_type', 'n_iter', 'search'])", "retry_args": {"dataset_name": "breast_cancer", "model_type": "SVM", "search": "grid"}}, {"attempt": 2, "error_type": "invalid_parameter", "error": "ValueError: Invalid model_type 'svm'. Use 'svc' or 'decision_tree'.", "fix": "invalid model_type 'SVM' -> mapped to 'svc'", "retry_args": {"dataset_name": "breast_cancer", "model_type": "svc", "search": "grid"}}]}
+
+=== Scenario: NaN loss ===
+Action: train_deep_pytorch
+Action Input: {"dataset_name": "wine", "lr": 1000000000000000.0, "epochs": 30}
+[Self-healing] attempt 1: nan_loss | NaN loss -> lowered learning rate from 1000000000000000.0 to 0.01
+Observation: {"result": {"tool": "train_deep_pytorch", "dataset": "wine", "architecture": "13 -> [64 BN ReLU Drop0.3] -> [32 BN ReLU Drop0.3] -> 3", "trainable_params": 3267, "scheduler": "step", "initial_lr": 0.01, "final_lr": 0.005, "epochs": 30, "final_train_loss": 0.0132, "final_val_loss": 0.0679, "val_accuracy": 0.9655, "test_accuracy": 0.9722, "train_time_s": 0.53}, "self_healing": [{"attempt": 1, "error_type": "nan_loss", "error": "FloatingPointError: NaN loss detected at epoch 1 with lr=1000000000000000.0. The learning rate is probably too high.", "fix": "NaN loss -> lowered learning rate from 1000000000000000.0 to 0.01", "retry_args": {"dataset_name": "wine", "lr": 0.01, "epochs": 30}}]}
